@@ -225,3 +225,8 @@ button.bg-accent { color:#102014; }
 .trainer-options fieldset > small { display:block; font-size:10px; color:#9999aa; margin-top:9px; line-height:1.6; }
 @media(max-width:767px) { .trainer-options { left:44px; width:min(290px,calc(100vw - 54px)); }.table-info-button { top:36px; right:9px; }.table-range-info { padding:9px; }.table-range-info > header strong { font-size:11px; } }
 .branch-end-note { color:#a6f5ae; font-size:11px; line-height:1.6; padding:8px 10px; border-radius:5px; background:#a6f5ae0a; border:1px solid #a6f5ae26; }
+.studio-step-header { display:flex; align-items:center; gap:5px; }
+.studio-step-header .studio-step-toggle { flex:1; width:auto; min-width:0; }
+.studio-step-header .delete-step-header { flex-shrink:0; color:#d5a5a9; padding:8px; margin-right:4px; font-size:10px; border-radius:4px; }
+.studio-step-header .delete-step-header:hover { background:#e5656f18; color:#ffb1b8; }
+.studio-step-header .studio-step-toggle > span:nth-child(2) { min-width:0; overflow-wrap:anywhere; }

@@ -67,5 +67,5 @@ export function useSync(){
     return()=>{unsubscribe();window.removeEventListener('online',online);window.removeEventListener('pagehide',closing);document.removeEventListener('visibilitychange',hidden);if(timer.current)clearTimeout(timer.current);void flushRef.current(true);};
   },[schedule]);
   const logout=useCallback(async()=>{await flushRef.current(true);await createClient().auth.signOut();window.location.href='/login';},[]);
-  return {logout,syncState};
+  return {logout,syncState,initialized:ready.current};
 }

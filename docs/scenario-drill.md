@@ -82,3 +82,13 @@ La progression adaptative est propre à la session et sauvegardée en JSON dans 
 Une branche peut se terminer sur une action adverse (Call, Check ou Fold) dès que le moteur ne donne plus la parole à aucun joueur. Après Hero Raise, Vilain Raise or Call peut donc produire deux suites : Raise conserve la question de Hero, Call termine directement la branche. L’éditeur indique Fin du scénario au lieu d’exiger un bouton de réponse impossible. Une relance ne termine pas le tour de mise, et un call multiway ne le termine pas si un autre joueur doit encore agir. Chaque branche doit contenir au moins une décision de Hero.
 
 Validation : test:scenarios (les deux ordres Raise/Call, Check, joueur multiway restant et statistiques), test:scheduler et session navigateur complète de six tables avec les deux variantes.
+
+## Brouillons automatiques et confort d’édition
+
+Après le chargement initial des données synchronisées, les ranges existantes puis les nouveaux imports reçoivent un brouillon par action contenant des mains (Fold implicite compris). Le nom reprend l’action ; le titre de range et le chemin des dossiers servent à préremplir position, format et tapis. Ces champs restent modifiables si les noms ne suffisent pas. La séquence des brouillons générés est vide : aucun choix stratégique n’est inventé, et ils ne sont pas sélectionnables pour jouer avant configuration.
+
+La génération conserve les scénarios, séquences, noms, statistiques et brouillons d’édition existants. Une source déjà couverte par un scénario ne crée pas de doublon. Le registre generatedSources empêche qu’une suppression manuelle soit annulée au prochain import. Les identifiants sont déterministes et compatibles avec les routes de l’éditeur.
+
+Chaque bloc de la séquence se replie au second clic, indépendamment des autres blocs. La suppression est accessible dans son en-tête. L’état ouvert/fermé est conservé avec le brouillon. Les nouveaux raises ouvrent à 2 bb ; une re-relance conserve un montant légal au minimum requis. Les sizings des scénarios déjà enregistrés ne sont pas modifiés.
+
+Validation : test:templates, test:scenarios, test:scheduler, test:workspace et navigateur (import réel via le store, blocs indépendants, en-tête, brouillon vide et raises Hero/Vilain).

@@ -11,6 +11,7 @@ export interface DrillWorkspace {
   setup?:DrillSetup;
   draft?:TrainingScenario|null;
   editorStep?:number;
+  editorOpenSteps?:number[];
   checkpoint?:{session:LiveSession;paused:boolean}|null;
 }
 export function validCheckpoint(value:DrillWorkspace['checkpoint']):value is NonNullable<DrillWorkspace['checkpoint']>{

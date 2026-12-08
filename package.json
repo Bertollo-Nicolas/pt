@@ -14,7 +14,8 @@
     "test:scenarios": "node tests/scenario-drill.test.cjs",
     "test:workspace": "node tests/workspace-memory.test.cjs",
     "test:timer": "node tests/drill-timer.test.cjs",
-    "test:scheduler": "node tests/scenario-scheduler.test.cjs"
+    "test:scheduler": "node tests/scenario-scheduler.test.cjs",
+    "test:templates": "node tests/scenario-templates.test.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.3",

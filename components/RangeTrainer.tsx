@@ -16,12 +16,18 @@ import { SrsToast } from './ui/SrsToast';
 import { SettingsModal } from './modals/SettingsModal';
 import { getRangeGroups } from '@/lib/range-options';
 import { ScenarioDrillView } from './scenarios/ScenarioDrillView';
+import {ensureScenarioTemplates} from '@/lib/scenario-templates';
 import { parseWorkspacePath } from '@/lib/workspace-navigation';
 
 export default function RangeTrainer() {
   useWorkspaceNavigation();
   const { rehydrateRmData, selectedTab, currentMode, lastSpot, selectTab, rmData,workspacePath,config } = useAppStore();
-  const { logout, syncState } = useSync();
+  const { logout, syncState, initialized } = useSync();
+  useEffect(()=>{
+    if(!rmData||!initialized)return;
+    const store=useAppStore.getState(),next=ensureScenarioTemplates(rmData,store.config.scenarioDrill);
+    if(next!==store.config.scenarioDrill)store.saveConfig({scenarioDrill:next});
+  },[rmData,config.scenarioDrill?.generatedSources,initialized]);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [navigationOpen, setNavigationOpen] = useState(false);
   const [libraryOpen, setLibraryOpen] = useState(false);

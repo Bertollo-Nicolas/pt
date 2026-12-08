@@ -13,7 +13,7 @@ export interface TrainingScenario {
   players: number; hero: Position; stack: number; moves: ScenarioMove[]; correct?: Decision; explanation?: string; version?: 2; steps?: ScenarioStep[];
 }
 export interface ScenarioAttempt { id: string; scenarioId: string; hand: string; answer: string; correct: boolean; date: string; step?: number; expected?: string;timedOut?:boolean }
-export interface ScenarioDrillData { scenarios: TrainingScenario[]; attempts: ScenarioAttempt[]; total: number; correct: number; updatedAt?:number }
+export interface ScenarioDrillData { scenarios: TrainingScenario[]; attempts: ScenarioAttempt[]; total: number; correct: number; updatedAt?:number;generatedSources?:string[] }
 export const emptyScenarioData = (): ScenarioDrillData => ({ scenarios: [], attempts: [], total: 0, correct: 0 });
 export const ACTION_LABELS: Record<ScenarioAction, string> = { fold:'Fold', check:'Check', limp:'Limp', call:'Call', raise:'Raise', allin:'All-in' };
 export const positionsFor = (count: number): Position[] => count === 2 ? ['SB','BB'] : (['UTG','HJ','CO','BTN','SB','BB'] as Position[]).slice(6-count);
@@ -81,10 +81,10 @@ export function simulateScenario(scenario: TrainingScenario) {
   return {...state,error};
 }
 
-export function defaultMoves(count: number, hero: Position): ScenarioMove[] {
+export function defaultMoves(count: number, hero: Position,raiseTo=2): ScenarioMove[] {
   const positions=positionsFor(count), index=positions.indexOf(hero);
-  if(hero==='BB') return positions.slice(0,-1).map(actor=>({actor,action:actor==='SB'?'raise':'fold',amount:actor==='SB'?3:0}));
-  return positions.flatMap((actor,i): ScenarioMove[]=>i<index?[{actor,action:'fold',amount:0}]:i===index?[{actor,action:'limp',amount:0}]:i===index+1?[{actor,action:'raise',amount:3}]:[{actor,action:'fold',amount:0}]);
+  if(hero==='BB') return positions.slice(0,-1).map(actor=>({actor,action:actor==='SB'?'raise':'fold',amount:actor==='SB'?raiseTo:0}));
+  return positions.flatMap((actor,i): ScenarioMove[]=>i<index?[{actor,action:'fold',amount:0}]:i===index?[{actor,action:'limp',amount:0}]:i===index+1?[{actor,action:'raise',amount:raiseTo}]:[{actor,action:'fold',amount:0}]);
 }
 
 export function validateScenario(scenario: TrainingScenario, data: RmData|null) {
@@ -153,7 +153,7 @@ export function possibleOptions(scenario: TrainingScenario, prefix: ScenarioMove
   const candidate: ScenarioOption[]=[
     {id:'fold',label:'Fold',action:'fold',amount:0},
     {id:'passive',label:state.toCall===0?'Check':state.currentBet===1&&actor!=='BB'?'Limp':'Call',action:state.toCall===0?'check':state.currentBet===1&&actor!=='BB'?'limp':'call',amount:0},
-    {id:'raise',label:state.currentBet>1?'Reraise':'Raise',action:'raise',amount:round(Math.max(state.minRaise,state.currentBet*3))},
+    {id:'raise',label:state.currentBet>1?'Reraise':'Raise',action:'raise',amount:round(Math.max(state.minRaise,2))},
     {id:'allin',label:'All-in',action:'allin',amount:0},
   ];
   return candidate.filter(option=>!replayScenario(scenario,[...prefix,{actor,...option}]).error);
