@@ -120,6 +120,11 @@ export const moveOf = (step: ScenarioStep): ScenarioMove => {
   const option=step.options?.find(item=>item.id===step.correctId);
   return option?{actor:step.actor,action:option.action,amount:option.amount}:step;
 };
+export function scenarioPathEnded(scenario:TrainingScenario,steps:ScenarioStep[]){
+  if(!steps.length)return false;
+  const state=replayScenario(scenario,steps.map(moveOf));
+  return !state.error&&state.nextActor===undefined;
+}
 /** Expand opponent alternatives only. Hero answers never select the next branch. */
 export function scenarioPaths(scenario:TrainingScenario,until=sequenceSteps(scenario).length){
   let paths:{key:string;label:string;steps:ScenarioStep[]}[]=[{key:'',label:'Séquence principale',steps:[]}];
@@ -128,9 +133,10 @@ export function scenarioPaths(scenario:TrainingScenario,until=sequenceSteps(scen
       const choices=[{id:'base',action:step.action,amount:step.amount},...step.alternatives];
       if(choices.length>6||new Set(choices.map(choice=>choice.id)).size!==choices.length)throw new Error(`Étape ${index+1} : prévois jusqu’à 6 variantes distinctes.`);
       if(new Set(choices.map(choice=>`${choice.action}:${choice.action==='raise'?choice.amount:0}`)).size!==choices.length)throw new Error(`Étape ${index+1} : deux variantes jouent la même action.`);
-      if(paths.length*choices.length>128)throw new Error('Limite la séquence à 128 combinaisons de variantes.');
-      paths=paths.flatMap(path=>choices.map(choice=>({key:[path.key,`${step.branchId??index}:${choice.id}`].filter(Boolean).join('|'),label:[path.key?path.label:'',`${step.actor} ${ACTION_LABELS[choice.action]}${choice.action==='raise'?' '+choice.amount+' bb':choice.action==='allin'?' '+scenario.stack+' bb':''}`].filter(Boolean).join(' → '),steps:[...path.steps,{...step,action:choice.action,amount:choice.amount,alternatives:undefined,correctByBranch:undefined}]})));
+      if(paths.reduce((count,path)=>count+(scenarioPathEnded(scenario,path.steps)?1:choices.length),0)>128)throw new Error('Limite la séquence à 128 combinaisons de variantes.');
+      paths=paths.flatMap(path=>scenarioPathEnded(scenario,path.steps)?[path]:choices.map(choice=>({key:[path.key,`${step.branchId??index}:${choice.id}`].filter(Boolean).join('|'),label:[path.key?path.label:'',`${step.actor} ${ACTION_LABELS[choice.action]}${choice.action==='raise'?' '+choice.amount+' bb':choice.action==='allin'?' '+scenario.stack+' bb':''}`].filter(Boolean).join(' → '),steps:[...path.steps,{...step,action:choice.action,amount:choice.amount,alternatives:undefined,correctByBranch:undefined}]})));
     }else paths=paths.map(path=>{
+      if(scenarioPathEnded(scenario,path.steps))return path;
       const options=step.actor===scenario.hero&&path.key?(step.optionsByBranch?.[path.key]??step.options?.filter(option=>!replayScenario(scenario,[...path.steps.map(moveOf),{actor:step.actor,...option}]).error)):step.options;
       return {...path,steps:[...path.steps,{...step,options,alternatives:undefined,correctByBranch:undefined,optionsByBranch:undefined,correctId:step.actor===scenario.hero?(step.correctByBranch?.[path.key]??step.correctId):step.correctId}]};
     });
@@ -191,7 +197,8 @@ function validateSequence(scenario: TrainingScenario, data: RmData|null):string 
   if(!sourceHands(data,scenario).length) return 'Range ou action source introuvable.';
   const steps=scenario.steps!;
   if(!steps.length||steps.length>20) return 'Prévois entre 1 et 20 étapes.';
-  if(steps.at(-1)?.actor!==scenario.hero) return 'La dernière étape doit être une décision de Hero.';
+  if(!steps.some(step=>step.actor===scenario.hero))return 'Prévois au moins une décision de Hero.';
+  if(steps.at(-1)?.actor!==scenario.hero&&!scenarioPathEnded(scenario,steps)) return 'La dernière étape doit être une décision de Hero ou terminer le tour de mise.';
   const prefix: ScenarioMove[]=[];
   for(const [index,step] of steps.entries()){
     const state=replayScenario(scenario,prefix);

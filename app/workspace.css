@@ -224,3 +224,4 @@ button.bg-accent { color:#102014; }
 .time-bank-options { display:flex; gap:5px; }.time-bank-options button { flex:1; background:#343439; border-radius:5px; padding:7px 3px; font-size:12px; color:#bdbdcb; }.time-bank-options button[aria-pressed=true] { background:#a6f5ae; color:#102014; font-weight:700; }
 .trainer-options fieldset > small { display:block; font-size:10px; color:#9999aa; margin-top:9px; line-height:1.6; }
 @media(max-width:767px) { .trainer-options { left:44px; width:min(290px,calc(100vw - 54px)); }.table-info-button { top:36px; right:9px; }.table-range-info { padding:9px; }.table-range-info > header strong { font-size:11px; } }
+.branch-end-note { color:#a6f5ae; font-size:11px; line-height:1.6; padding:8px 10px; border-radius:5px; background:#a6f5ae0a; border:1px solid #a6f5ae26; }

@@ -57,7 +57,7 @@ Dans la bibliothèque, Ranges du drill permet de cocher plusieurs ranges, puis d
 
 Sur une action adverse Raise, le bouton or placé après le montant ajoute une nouvelle ligne dans le même bloc. Chaque ligne peut contenir une autre action ou un autre sizing, jusqu’à six variantes. La liste de questions Hero garde les mêmes étapes. Le sélecteur Réponse face à permet de configurer les boutons et la bonne réponse pour chaque contexte adverse. Les boutons hérités impossibles dans une variante sont retirés (par exemple Raise face à un tapis identique). Les modifications des boutons dans un contexte ne changent pas les autres.
 
-La main est tirée dans la même action source avant le tirage de la variante. Les variantes non maîtrisées et les moins vues sont prioritaires ; la variante tirée est figée dans le checkpoint de la main ; une mauvaise réponse ne change pas de branche. L’éditeur vérifie toutes les combinaisons (maximum 128), dont l’ordre de parole, les sizings, les boutons et les réponses. La suite commune doit rester légale pour chacune ; les variantes ne sont pas des arbres de suites de longueurs différentes.
+La main est tirée dans la même action source avant le tirage de la variante. Les variantes non maîtrisées et les moins vues sont prioritaires ; la variante tirée est figée dans le checkpoint de la main ; une mauvaise réponse ne change pas de branche. L’éditeur vérifie toutes les combinaisons (maximum 128), dont l’ordre de parole, les sizings, les boutons et les réponses. La suite commune reste légale dans chaque branche encore active. Une branche s’arrête dès que le tour de mise est terminé ; les étapes suivantes restent disponibles pour les autres branches.
 
 Les réponses de toutes les variantes sont visibles simultanément dans Bonne réponse pour chaque variante. Chaque ligne a son propre choix (ex. Call vs 2,5x / Fold vs 3x). Le menu Modifier les boutons pour sert uniquement à choisir les boutons à éditer. Le résumé de l’étape indique toutes les associations variante / réponse.
 
@@ -76,3 +76,9 @@ Le scheduler partage la couverture entre les scénarios utilisant une même rang
 La maîtrise exige deux bonnes réponses consécutives pour chaque décision de Hero et chaque contexte adverse. Une ouverture commune aux branches partage sa progression ; Call vs 2,5x et Fold vs 3x ont des progressions distinctes. Une erreur ou un timeout remet la série de cette décision à zéro. Une main maîtrisée est mise de côté, puis un cycle d’entretien reprend lorsque le pool est maîtrisé. Un pool plus petit que le nombre de tables peut imposer des doublons.
 
 La progression adaptative est propre à la session et sauvegardée en JSON dans son checkpoint. Un refresh ne relance pas le tirage à zéro. Une nouvelle session recommence un nouveau cycle. Validation : npm run test:scheduler et session navigateur de 20 mains / 40 décisions sur six tables, incluant refresh et reprise.
+
+## Fin automatique des branches
+
+Une branche peut se terminer sur une action adverse (Call, Check ou Fold) dès que le moteur ne donne plus la parole à aucun joueur. Après Hero Raise, Vilain Raise or Call peut donc produire deux suites : Raise conserve la question de Hero, Call termine directement la branche. L’éditeur indique Fin du scénario au lieu d’exiger un bouton de réponse impossible. Une relance ne termine pas le tour de mise, et un call multiway ne le termine pas si un autre joueur doit encore agir. Chaque branche doit contenir au moins une décision de Hero.
+
+Validation : test:scenarios (les deux ordres Raise/Call, Check, joueur multiway restant et statistiques), test:scheduler et session navigateur complète de six tables avec les deux variantes.

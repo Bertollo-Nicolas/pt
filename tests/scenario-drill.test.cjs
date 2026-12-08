@@ -136,3 +136,20 @@ assert.equal(scenarioPaths(branching,2).length,3,'Editor offers each preceding o
 const duplicateBranch=structuredClone(branching);duplicateBranch.steps[1].alternatives[0].amount=2.5;assert.match(validateScenario(duplicateBranch,ranges),/m.me action/);
 const brokenBranch=structuredClone(branching);brokenBranch.steps[1].alternatives[0].amount=1.5;assert.ok(validateScenario(brokenBranch,ranges),'Every branch is checked, not only base');
 console.log('Opponent OR branches: shared hand pool, random selection, per-branch answers, legal jam responses, scoring and checkpoint stability passed.');
+
+// A call may finish one OR path while a re-raise still requires a Hero decision.
+const terminalBase={...migrated,stack:50,steps:[]};
+const opening=possibleOptions(terminalBase);opening.find(o=>o.action==='raise').amount=3;
+terminalBase.steps.push({actor:'SB',action:'raise',amount:3,options:opening,correctId:'raise'});
+terminalBase.steps.push({actor:'BB',action:'raise',amount:9,branchId:'response',alternatives:[{id:'call',action:'call',amount:0}]});
+terminalBase.steps.push({actor:'SB',action:'fold',amount:0,options:possibleOptions(terminalBase,terminalBase.steps.map(moveOf)),correctId:'fold'});
+assert.equal(validateScenario(terminalBase,ranges),'');
+const terminalPaths=scenarioPaths(terminalBase);assert.deepEqual(terminalPaths.map(p=>p.steps.length),[3,2]);
+assert.equal(terminalPaths[1].steps.at(-1).actor,'BB');assert.equal(terminalPaths[1].steps.at(-1).action,'call');assert.equal(replayScenario(terminalBase,terminalPaths[1].steps.map(moveOf)).nextActor,undefined);
+assert.equal(validateScenario({...terminalBase,steps:terminalPaths[1].steps},ranges),'','A terminal opponent call is valid');
+assert.equal(validateScenario({...terminalBase,steps:terminalBase.steps.slice(0,2).map(s=>({...s,alternatives:undefined}))},ranges).length>0,true,'An opponent raise still requires a Hero answer');
+const reversed=structuredClone(terminalBase);reversed.steps[1]={...reversed.steps[1],action:'call',amount:0,alternatives:[{id:'raise',action:'raise',amount:9}]};assert.equal(validateScenario(reversed,ranges),'');assert.deepEqual(scenarioPaths(reversed).map(p=>p.steps.length),[2,3]);
+const checked=structuredClone(migrated);checked.steps[1]={...checked.steps[1],branchId:'bb',alternatives:[{id:'check',action:'check',amount:0}]};assert.equal(validateScenario(checked,ranges),'');assert.equal(scenarioPaths(checked)[1].steps.length,2,'A check closing the round also ends the branch');
+const multiCall=replayScenario({...terminalBase,players:3},[{actor:'BTN',action:'raise',amount:3},{actor:'SB',action:'call',amount:0}]);assert.equal(multiCall.nextActor,'BB','A call does not end a round with another player pending');
+const finalScore=recordStepAttempt(emptyScenarioData(),{...terminalBase,steps:terminalPaths[1].steps},'AKs',0,'raise',ranges,'call-finish');assert.equal(finalScore.correct,1);
+console.log('Terminal OR branches: raise/call in both orders, check, multiway pending player and valid scoring passed.');
